@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}库点管理 - 粮库物资管理系统{% endblock %}
+
+{% block content %}
+
+<h2 style="margin-bottom: 20px;">🏭 库点管理</h2>
+
+{% if message %}
+<div class="message {% if message_type == 'success' %}message-success{% else %}message-error{% endif %}">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- 添加仓号 -->
+<div class="card">
+    <h3>➕ 添加新仓号</h3>
+    <form method="POST">
+        <input type="hidden" name="action" value="add">
+        <div class="form-row">
+            <div class="form-group">
+                <label>仓号名称 *</label>
+                <input type="text" name="name" placeholder="如：D-01" required>
+            </div>
+            <div class="form-group">
+                <label>位置描述</label>
+                <input type="text" name="location" placeholder="如：D区1号仓">
+            </div>
+            <div class="form-group" style="flex: 2;">
+                <label>备注</label>
+                <input type="text" name="remark" placeholder="可选">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">✅ 添加</button>
+    </form>
+</div>
+
+<!-- 仓号列表 -->
+<div class="card">
+    <h3>📋 现有仓号（{{ wh_list | length }} 个）</h3>
+    <table>
+        <thead>
+            <tr><th>仓号</th><th>位置</th><th>备注</th><th style="width: 80px;">操作</th></tr>
+        </thead>
+        <tbody>
+            {% for wh in wh_list %}
+            <tr>
+                <td><span class="badge badge-info">{{ wh.name }}</span></td>
+                <td>{{ wh.location or '-' }}</td>
+                <td>{{ wh.remark or '-' }}</td>
+                <td>
+                    <form method="POST" onsubmit="return confirm('确认删除仓号 {{ wh.name }}？如果该仓号有库存则无法删除。')">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="id" value="{{ wh.id }}">
+                        <button type="submit" class="btn btn-sm" style="background:#c0392b;color:#fff;">删除</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" style="color: #999;">暂无仓号，请在添加</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

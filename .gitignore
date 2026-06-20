@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+
+# 临时文件
+temp_report.xlsx
+
+# 数据库文件（本地数据不提交）
+*.db
+
+# 配置文件（含密码，不提交）
+config.py

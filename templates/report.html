@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}报表统计 - 粮库物资管理系统{% endblock %}
+
+{% block content %}
+
+<h2 style="margin-bottom: 20px;">📋 报表统计</h2>
+
+<!-- 导出按钮 -->
+<div style="margin-bottom: 16px; display: flex; gap: 12px;">
+    <a href="/export/stock" class="btn btn-success">📥 导出库存报表（Excel）</a>
+    <a href="/export/inout" class="btn btn-success">📥 导出出入库明细（Excel）</a>
+</div>
+
+<!-- 库存汇总 -->
+<div class="card">
+    <h3>📊 库存汇总表</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>仓号</th><th>粮食品种</th><th>入库总量(吨)</th><th>出库总量(吨)</th><th>当前库存(吨)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in stock_list %}
+            <tr>
+                <td><span class="badge badge-info">{{ s.warehouse_no }}</span></td>
+                <td>{{ s.grain_type }}</td>
+                <td>{{ s.total_in }}</td>
+                <td>{{ s.total_out }}</td>
+                <td><strong>{{ s.current_stock }}</strong></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="color: #999;">暂无库存数据</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 入库明细 -->
+<div class="card">
+    <h3>📥 入库明细（最近）</h3>
+    <table>
+        <thead>
+            <tr><th>日期</th><th>品种</th><th>数量(吨)</th><th>来源</th><th>仓号</th><th>经办人</th><th>备注</th></tr>
+        </thead>
+        <tbody>
+            {% for r in in_list[:10] %}
+            <tr>
+                <td>{{ r.in_date }}</td><td><span class="badge badge-info">{{ r.grain_type }}</span></td>
+                <td>{{ r.quantity }}</td><td>{{ r.source }}</td><td>{{ r.warehouse_no }}</td>
+                <td>{{ r.operator }}</td><td>{{ r.remark or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 出库明细 -->
+<div class="card">
+    <h3>📤 出库明细（最近）</h3>
+    <table>
+        <thead>
+            <tr><th>日期</th><th>品种</th><th>数量(吨)</th><th>去向</th><th>仓号</th><th>经办人</th><th>备注</th></tr>
+        </thead>
+        <tbody>
+            {% for r in out_list[:10] %}
+            <tr>
+                <td>{{ r.out_date }}</td><td><span class="badge badge-warn">{{ r.grain_type }}</span></td>
+                <td>{{ r.quantity }}</td><td>{{ r.destination }}</td><td>{{ r.warehouse_no }}</td>
+                <td>{{ r.operator }}</td><td>{{ r.remark or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

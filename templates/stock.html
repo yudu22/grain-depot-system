@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}库存查询 - 粮库物资管理系统{% endblock %}
+
+{% block content %}
+
+<h2 style="margin-bottom: 20px;">📦 库存查询</h2>
+
+{% for wh, items in warehouses.items() %}
+<div class="card">
+    <h3>🏭 {{ wh }} 仓</h3>
+    <table>
+        <thead>
+            <tr><th>粮食品种</th><th>入库总量(吨)</th><th>出库总量(吨)</th><th>当前库存(吨)</th><th>库存状态</th></tr>
+        </thead>
+        <tbody>
+            {% for s in items %}
+            <tr>
+                <td><span class="badge badge-info">{{ s.grain_type }}</span></td>
+                <td>{{ s.total_in }}</td>
+                <td>{{ s.total_out }}</td>
+                <td><strong>{{ s.current_stock }}</strong></td>
+                <td>
+                    {% if s.current_stock <= 0 %}
+                    <span class="badge badge-danger">已清空</span>
+                    {% elif s.current_stock < 100 %}
+                    <span class="badge badge-warn">低库存</span>
+                    {% else %}
+                    <span class="badge badge-success">库存正常</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endfor %}
+
+{% if not warehouses %}
+<div class="card" style="text-align: center; color: #999; padding: 40px;">
+    📦 暂无库存数据，请先录入入库信息
+</div>
+{% endif %}
+
+{% endblock %}

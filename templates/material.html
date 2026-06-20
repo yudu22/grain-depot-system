@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}物资管理 - 粮库物资管理系统{% endblock %}
+
+{% block content %}
+
+<h2 style="margin-bottom: 20px;">🔧 物资管理</h2>
+
+<!-- 物资台账 -->
+<div class="card">
+    <h3>📋 物资台账</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th><th>名称</th><th>规格型号</th><th>当前库存</th>
+                <th>安全库存</th><th>存放位置</th><th>状态</th><th>预警</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in material_list %}
+            <tr>
+                <td>{{ m.id }}</td>
+                <td>{{ m.name }}</td>
+                <td>{{ m.spec }}</td>
+                <td><strong>{{ m.quantity }}</strong></td>
+                <td>{{ m.safe_stock }}</td>
+                <td>{{ m.location }}</td>
+                <td>
+                    {% if m.status == '正常' %}
+                    <span class="badge badge-success">{{ m.status }}</span>
+                    {% elif m.status == '维修' %}
+                    <span class="badge badge-warn">{{ m.status }}</span>
+                    {% else %}
+                    <span class="badge badge-danger">{{ m.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if m.is_low_stock %}
+                    <span class="badge badge-danger">库存不足</span>
+                    {% else %}
+                    <span class="badge badge-success">正常</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 物资变动登记 -->
+<div class="card">
+    <h3>📝 物资变动登记</h3>
+    <form method="POST">
+        <div class="form-row">
+            <div class="form-group">
+                <label>物资名称 *</label>
+                <select name="material_id" required>
+                    <option value="">请选择</option>
+                    {% for m in material_list %}
+                    <option value="{{ m.id }}">{{ m.id }}. {{ m.name }}（库存：{{ m.quantity }}）</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>变动类型 *</label>
+                <select name="type" required>
+                    <option value="">请选择</option>
+                    {% for t in change_types %}
+                    <option value="{{ t }}">{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>数量 *</label>
+                <input type="number" name="quantity" min="1" required>
+            </div>
+            <div class="form-group">
+                <label>经办人 *</label>
+                <input type="text" name="operator" required>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group" style="flex: 4;">
+                <label>备注</label>
+                <input type="text" name="remark" placeholder="可选填写">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">✅ 提交变动</button>
+    </form>
+</div>
+
+<!-- 变动记录 -->
+<div class="card">
+    <h3>📜 变动记录（最近）</h3>
+    <table>
+        <thead>
+            <tr><th>日期</th><th>物资</th><th>类型</th><th>数量</th><th>经办人</th><th>备注</th></tr>
+        </thead>
+        <tbody>
+            {% for l in logs[:20] %}
+            <tr>
+                <td>{{ l.change_date }}</td>
+                <td>{{ l.material_name }}</td>
+                <td>
+                    {% if l.type == '入库' or l.type == '归还' %}
+                    <span class="badge badge-success">{{ l.type }}</span>
+                    {% elif l.type == '报废' %}
+                    <span class="badge badge-danger">{{ l.type }}</span>
+                    {% else %}
+                    <span class="badge badge-warn">{{ l.type }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ l.quantity }}</td>
+                <td>{{ l.operator }}</td>
+                <td>{{ l.remark or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="color: #999;">暂无变动记录</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

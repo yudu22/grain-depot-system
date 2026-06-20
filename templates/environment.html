@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}环境监测 - 粮库物资管理系统{% endblock %}
+
+{% block content %}
+
+<h2 style="margin-bottom: 20px;">🌡️ 环境监测</h2>
+
+{% if alert_logs %}
+<div class="message message-error">
+    🚨 当前有 <strong>{{ alert_logs | length }}</strong> 条预警记录，请检查！
+</div>
+{% endif %}
+
+<!-- 预警记录 -->
+<div class="card" style="border-left: 4px solid #c0392b;">
+    <h3>🚨 预警记录</h3>
+    <table>
+        <thead>
+            <tr><th>时间</th><th>仓号</th><th>温度(℃)</th><th>湿度(%)</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            {% for a in alert_logs %}
+            <tr>
+                <td>{{ a.record_time }}</td>
+                <td><span class="badge badge-danger">{{ a.warehouse_no }}</span></td>
+                <td><strong style="color: #c0392b;">{{ a.temperature }}</strong></td>
+                <td><strong style="color: #c0392b;">{{ a.humidity }}</strong></td>
+                <td>{{ a.remark or '超阈值预警' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="color: #27ae60;">✅ 当前无预警，所有仓房环境正常</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 环境监测记录 -->
+<div class="card">
+    <h3>📈 环境监测记录（最近 50 条）</h3>
+    <table>
+        <thead>
+            <tr><th>时间</th><th>仓号</th><th>温度(℃)</th><th>湿度(%)</th><th>预警</th><th>备注</th></tr>
+        </thead>
+        <tbody>
+            {% for l in logs[:50] %}
+            <tr>
+                <td>{{ l.record_time }}</td>
+                <td><span class="badge badge-info">{{ l.warehouse_no }}</span></td>
+                <td>{{ l.temperature }}</td>
+                <td>{{ l.humidity }}</td>
+                <td>
+                    {% if l.is_alert %}
+                    <span class="badge badge-danger">⚠ 预警</span>
+                    {% else %}
+                    <span class="badge badge-success">正常</span>
+                    {% endif %}
+                </td>
+                <td>{{ l.remark or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="color: #999;">暂无监测数据</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

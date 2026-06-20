@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}粮库物资管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <div class="logo"><span>🌾</span>粮库物资管理系统</div>
+        <nav>
+            <a href="/" class="{{ 'active' if request.path == '/' }}">📊 首页</a>
+            <a href="/grain-in" class="{{ 'active' if request.path == '/grain-in' }}">📥 粮食入库</a>
+            <a href="/grain-out" class="{{ 'active' if request.path == '/grain-out' }}">📤 粮食出库</a>
+            <a href="/stock" class="{{ 'active' if request.path == '/stock' }}">📦 库存查询</a>
+            <a href="/material" class="{{ 'active' if request.path == '/material' }}">🔧 物资管理</a>
+            <a href="/environment" class="{{ 'active' if request.path == '/environment' }}">🌡️ 环境监测</a>
+            <a href="/report" class="{{ 'active' if request.path == '/report' }}">📋 报表统计</a>
+            <a href="/warehouse" class="{{ 'active' if request.path == '/warehouse' }}">🏭 库点管理</a>
+        </nav>
+    </div>
+
+    <!-- 内容区 -->
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <div class="footer">
+        © 2026 粮库物资管理系统 · 个人项目 · 仅供学习参考
+    </div>
+</body>
+</html>

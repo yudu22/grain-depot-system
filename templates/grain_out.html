@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}粮食出库 - 粮库物资管理系统{% endblock %}
+
+{% block content %}
+
+<h2 style="margin-bottom: 20px;">📤 粮食出库登记</h2>
+
+{% if message %}
+<div class="message {% if message_type == 'success' %}message-success{% else %}message-error{% endif %}">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- 出库表单 -->
+<div class="card">
+    <h3>新增出库记录 <span style="font-size:12px; color:#888;">（自动校验库存）</span></h3>
+    <form method="POST">
+        <div class="form-row">
+            <div class="form-group">
+                <label>粮食品种 *</label>
+                <select name="grain_type" required>
+                    <option value="">请选择</option>
+                    {% for g in grain_types %}
+                    <option value="{{ g }}">{{ g }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>数量（吨）*</label>
+                <input type="number" name="quantity" step="0.01" min="0.01" required>
+            </div>
+            <div class="form-group">
+                <label>去向 *</label>
+                <input type="text" name="destination" placeholder="如：吉林饲料厂" required>
+            </div>
+            <div class="form-group">
+                <label>仓号 *</label>
+                <select name="warehouse_no" required>
+                    <option value="">请选择</option>
+                    {% for w in warehouses %}
+                    <option value="{{ w.name }}">{{ w.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>经办人 *</label>
+                <input type="text" name="operator" required>
+            </div>
+            <div class="form-group">
+                <label>出库日期 *</label>
+                <input type="date" name="out_date" required>
+            </div>
+            <div class="form-group" style="flex: 2;">
+                <label>备注</label>
+                <input type="text" name="remark" placeholder="可选填写">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-warn">🚚 提交出库</button>
+    </form>
+</div>
+
+<!-- 出库记录列表 -->
+<div class="card">
+    <h3>📋 出库记录</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>日期</th><th>品种</th><th>数量(吨)</th><th>去向</th><th>仓号</th>
+                <th>经办人</th><th>备注</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in records %}
+            <tr>
+                <td>{{ r.out_date }}</td>
+                <td><span class="badge badge-warn">{{ r.grain_type }}</span></td>
+                <td>{{ r.quantity }}</td>
+                <td>{{ r.destination }}</td>
+                <td>{{ r.warehouse_no }}</td>
+                <td>{{ r.operator }}</td>
+                <td>{{ r.remark or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="color: #999;">暂无出库记录</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
